@@ -115,9 +115,14 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#F0F4F8] leading-tight">
-            Bitácora de Cds y Vinilos
-          </h1>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#F0F4F8] leading-tight">
+              Bitácora de Cds y Vinilos
+            </h1>
+            <span class="px-2 py-0.5 rounded-md bg-[#2B6CB0] text-[#ECC94B] text-[10px] font-bold border border-[#63B3ED]/50">
+              v2.2
+            </span>
+          </div>
           <p class="text-xs sm:text-sm text-[#63B3ED] font-medium" id="headerSubtitle">
             Cargando catálogo...
           </p>
@@ -271,7 +276,7 @@
             </button>
           </div>
           <p class="text-xs text-[#486581]">
-            Haz clic en cualquier fila o celda para ver los álbumes asociados.
+            Haz clic en cualquier valor para extender o ver los álbumes asociados.
           </p>
         </div>
 
@@ -296,31 +301,15 @@
             </div>
 
             <div class="rounded-xl bg-[#E9EFF5] border border-[#CBD5E1] px-4 py-2.5 text-xs sm:text-sm">
-              <span class="text-[#486581]">Categorías detectadas:</span>
+              <span class="text-[#486581]">Valores detectados:</span>
               <strong id="singleStatCategoriesCount" class="text-[#1A365D] ml-1">0</strong>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-7 rounded-2xl bg-[#F4F6F8] border border-[#CBD5E1] p-4 space-y-3">
-              <h3 id="singleStatChartTitle" class="text-sm font-bold text-[#1A365D]">Distribución</h3>
-              <div id="singleStatBars" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
-            </div>
-
-            <div class="lg:col-span-5 rounded-2xl bg-[#F4F6F8] border border-[#CBD5E1] overflow-hidden">
-              <div class="table-scroll-wrap max-h-[490px]">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead class="bg-[#1A365D] text-[#F0F4F8] sticky top-0">
-                    <tr>
-                      <th class="py-2.5 px-3 font-bold">Valor</th>
-                      <th class="py-2.5 px-3 font-bold text-right">Cantidad</th>
-                      <th class="py-2.5 px-3 font-bold text-right">%</th>
-                    </tr>
-                  </thead>
-                  <tbody id="singleStatTableBody" class="divide-y divide-[#CBD5E1]"></tbody>
-                </table>
-              </div>
-            </div>
+          <!-- Listado único de Valores (sin panel duplicado) -->
+          <div class="rounded-2xl bg-[#F4F6F8] border border-[#CBD5E1] p-4 space-y-3">
+            <h3 id="singleStatChartTitle" class="text-sm font-bold text-[#1A365D]">Valores</h3>
+            <div id="singleStatBars" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
         </div>
 
@@ -2102,48 +2091,109 @@
       }
 
       document.getElementById("singleStatCategoriesCount").textContent = String(entries.length);
-      document.getElementById("singleStatChartTitle").textContent = `Distribución por ${varMeta.label}`;
+      document.getElementById("singleStatChartTitle").textContent = `Valores de ${varMeta.label}`;
 
       const maxCount = Math.max(...entries.map((e) => e[1]), 1);
       const barsEl = document.getElementById("singleStatBars");
-      const tbodyEl = document.getElementById("singleStatTableBody");
 
       barsEl.innerHTML = entries.map(([label, count], idx) => {
         const pct = ((count / total) * 100).toFixed(1);
         const widthPct = Math.max(3, (count / maxCount) * 100);
         const barBg = idx === 0 ? "bg-[#ECC94B]" : "bg-[#2B6CB0]";
-        return `
-          <div onclick="openStatDrilldown('${varKey}', '${escapeHTML(label).replace(/'/g, "\\'")}')" class="cursor-pointer group">
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-[#1A365D] group-hover:text-[#2B6CB0] truncate pr-2">${escapeHTML(label)}</span>
-              <span class="text-[#334E68] shrink-0">${count} (${pct}%)</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-[#E2E8F0] overflow-hidden">
-              <div class="h-full rounded-full ${barBg} transition-all" style="width: ${widthPct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
+        const safeLabelAttr = escapeHTML(label).replace(/'/g, "&#39;");
+        const safeLabelJs = escapeHTML(label).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
-      tbodyEl.innerHTML = entries.map(([label, count]) => {
-        const pct = ((count / total) * 100).toFixed(1);
         return `
-          <tr onclick="openStatDrilldown('${varKey}', '${escapeHTML(label).replace(/'/g, "\\'")}')" class="hover:bg-[#E9EFF5] cursor-pointer">
-            <td class="py-2 px-3 font-semibold text-[#1A365D]">${escapeHTML(label)}</td>
-            <td class="py-2 px-3 text-right font-bold text-[#2B6CB0]">${count}</td>
-            <td class="py-2 px-3 text-right text-[#486581]">${pct}%</td>
-          </tr>
+          <div id="statRow_${idx}" class="rounded-xl bg-[#F0F4F8] border border-[#CBD5E1] p-2.5 transition-colors hover:border-[#2B6CB0]">
+            <div
+              onclick="toggleInlineStatAlbums('${varKey}', '${safeLabelJs}', ${idx})"
+              class="cursor-pointer group"
+              title="Haz clic para ver o extender los álbumes asociados"
+            >
+              <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-1.5 gap-2">
+                <span class="text-[#1A365D] group-hover:text-[#2B6CB0] truncate flex items-center gap-1.5">
+                  <span id="statArrow_${idx}" class="text-[11px] text-[#2B6CB0] font-extrabold transition-transform">▸</span>
+                  <span class="truncate">${safeLabelAttr}</span>
+                </span>
+                <span class="text-[#102A43] font-bold shrink-0">
+                  ${count} <span class="text-xs font-medium text-[#486581]">(${pct}%)</span>
+                </span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#E2E8F0] overflow-hidden">
+                <div class="h-full rounded-full ${barBg} transition-all" style="width: ${widthPct}%"></div>
+              </div>
+            </div>
+            <div id="statExpanded_${idx}" class="hidden mt-3 pt-2.5 border-t border-[#CBD5E1] space-y-2"></div>
+          </div>
         `;
       }).join("");
     }
     window.renderSingleStat = renderSingleStat;
 
+    function toggleInlineStatAlbums(varKey, value, idx) {
+      const expandedEl = document.getElementById(`statExpanded_${idx}`);
+      const arrowEl = document.getElementById(`statArrow_${idx}`);
+      if (!expandedEl) return;
+
+      const isOpening = expandedEl.classList.contains("hidden");
+      if (!isOpening) {
+        expandedEl.classList.add("hidden");
+        if (arrowEl) arrowEl.textContent = "▸";
+        return;
+      }
+
+      const matched = state.albums.filter((a) => getAlbumStatDimension(a, varKey) === value);
+      expandedEl.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] font-bold text-[#2B6CB0]">
+          <span>Álbumes asociados a "${escapeHTML(value)}" (${matched.length})</span>
+          <button
+            type="button"
+            onclick="event.stopPropagation(); toggleInlineStatAlbums('${varKey}', '${escapeHTML(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}', ${idx})"
+            class="text-[#486581] hover:text-[#1A365D] cursor-pointer"
+          >
+            Ocultar ▴
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          ${matched.map((a) => {
+            const yearDisplay = a.anio.startsWith("01/01/") ? a.anio.slice(6) : a.anio;
+            const cover = a.portada || DEFAULT_COVER_DATA_SVG;
+            return `
+              <div
+                onclick="event.stopPropagation(); openAlbumModal('${escapeHTML(a.idInterno)}')"
+                class="rounded-xl bg-[#E9EFF5] hover:bg-[#DBEAFE] border border-[#CBD5E1] p-2 text-xs flex items-center gap-2.5 cursor-pointer transition-colors"
+                title="Haz clic para editar o ver ficha completa"
+              >
+                <img
+                  src="${escapeHTML(cover)}"
+                  alt="${escapeHTML(a.titulo)}"
+                  loading="lazy"
+                  onerror="applyDefaultCover(this)"
+                  class="w-10 h-10 rounded-lg cover-img border border-[#93C5FD] shrink-0"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="font-extrabold text-[#1A365D] truncate">#${escapeHTML(a.numeroOrden)} • ${escapeHTML(a.artista)}</p>
+                  <p class="font-semibold text-[#102A43] truncate">${escapeHTML(a.titulo)}</p>
+                  <p class="text-[11px] text-[#486581] truncate">${escapeHTML(yearDisplay)} • ${escapeHTML(a.formato)}${a.edicion ? ` • ${escapeHTML(a.edicion)}` : ""}</p>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      expandedEl.classList.remove("hidden");
+      if (arrowEl) arrowEl.textContent = "▾";
+    }
+    window.toggleInlineStatAlbums = toggleInlineStatAlbums;
+
     function swapCrossVariables() {
       const rowSel = document.getElementById("crossRowVariable");
       const colSel = document.getElementById("crossColVariable");
-      const tmp = rowSel.value;
+      if (!rowSel || !colSel) return;
+      const temp = rowSel.value;
       rowSel.value = colSel.value;
-      colSel.value = tmp;
+      colSel.value = temp;
       renderCrossStat();
     }
     window.swapCrossVariables = swapCrossVariables;
@@ -2153,6 +2203,7 @@
       const colKey = document.getElementById("crossColVariable").value;
       const thead = document.getElementById("crossStatThead");
       const tbody = document.getElementById("crossStatTbody");
+      if (!thead || !tbody) return;
 
       const rowSet = new Set();
       const colSet = new Set();
@@ -2171,40 +2222,53 @@
         colTotals[c] = (colTotals[c] || 0) + 1;
       });
 
-      const rows = Array.from(rowSet).sort((a, b) => (rowTotals[b] - rowTotals[a]) || a.localeCompare(b, "es"));
-      const cols = Array.from(colSet).sort((a, b) => (colTotals[b] - colTotals[a]) || a.localeCompare(b, "es"));
+      const rows = Array.from(rowSet).sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+      const cols = Array.from(colSet).sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
 
       thead.innerHTML = `
         <tr>
-          <th class="py-2.5 px-3 font-bold">Fila \\ Columna</th>
+          <th class="py-2.5 px-3 font-bold sticky left-0 bg-[#1A365D] z-20 border-r border-[#2B6CB0]">Valor</th>
           ${cols.map((c) => `<th class="py-2.5 px-3 font-bold text-center whitespace-nowrap">${escapeHTML(c)}</th>`).join("")}
-          <th class="py-2.5 px-3 font-bold text-center bg-[#2B6CB0] text-[#ECC94B]">Total</th>
+          <th class="py-2.5 px-3 font-extrabold text-center bg-[#2B6CB0] text-[#ECC94B] whitespace-nowrap">Total</th>
         </tr>
       `;
 
-      tbody.innerHTML = rows.map((r) => `
-        <tr class="hover:bg-[#E9EFF5]">
-          <td class="py-2 px-3 font-bold text-[#1A365D] whitespace-nowrap">${escapeHTML(r)}</td>
-          ${cols.map((c) => {
-            const val = (matrix[r] && matrix[r][c]) || 0;
-            return `
-              <td
-                onclick="${val > 0 ? `openCrossDrilldown('${rowKey}', '${escapeHTML(r).replace(/'/g, "\\'")}', '${colKey}', '${escapeHTML(c).replace(/'/g, "\\'")}')` : ""}"
-                class="py-2 px-3 text-center ${val > 0 ? "font-bold text-[#1A365D] bg-[#DBEAFE]/60 cursor-pointer hover:bg-[#93C5FD]" : "text-[#94A3B8]"}"
-              >
-                ${val}
-              </td>
-            `;
-          }).join("")}
-          <td class="py-2 px-3 text-center font-extrabold text-[#1A365D] bg-[#FEF9C3]">${rowTotals[r]}</td>
+      tbody.innerHTML = rows.map((r) => {
+        const safeRowJs = escapeHTML(r).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <tr class="hover:bg-[#E9EFF5] transition-colors">
+            <td class="py-2 px-3 font-bold text-[#1A365D] sticky left-0 bg-[#F4F6F8] border-r border-[#CBD5E1] whitespace-nowrap">${escapeHTML(r)}</td>
+            ${cols.map((c) => {
+              const count = (matrix[r] && matrix[r][c]) || 0;
+              const safeColJs = escapeHTML(c).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              const cellCls = count > 0
+                ? "font-bold text-[#1A365D] bg-[#DBEAFE]/60 hover:bg-[#BFDBFE] cursor-pointer"
+                : "text-[#94A3B8]";
+              return `
+                <td
+                  ${count > 0 ? `onclick="openCrossDrilldown('${rowKey}', '${safeRowJs}', '${colKey}', '${safeColJs}')"` : ""}
+                  class="py-2 px-3 text-center ${cellCls}"
+                >
+                  ${count}
+                </td>
+              `;
+            }).join("")}
+            <td class="py-2 px-3 text-center font-extrabold text-[#1A365D] bg-[#FEF9C3]">${rowTotals[r]}</td>
+          </tr>
+        `;
+      }).join("") + `
+        <tr class="bg-[#2B6CB0] text-[#F0F4F8] font-extrabold">
+          <td class="py-2.5 px-3 sticky left-0 bg-[#2B6CB0] border-r border-[#1A365D]">Total</td>
+          ${cols.map((c) => `<td class="py-2.5 px-3 text-center">${colTotals[c]}</td>`).join("")}
+          <td class="py-2.5 px-3 text-center bg-[#1A365D] text-[#ECC94B]">${state.albums.length}</td>
         </tr>
-      `).join("");
+      `;
     }
     window.renderCrossStat = renderCrossStat;
 
     function openStatDrilldown(key, value) {
       const matched = state.albums.filter((a) => getAlbumStatDimension(a, key) === value);
-      renderDrilldownAlbums(`Álbumes con ${value} (${matched.length})`, matched);
+      renderDrilldownAlbums(`${value} (${matched.length})`, matched);
     }
     window.openStatDrilldown = openStatDrilldown;
 
