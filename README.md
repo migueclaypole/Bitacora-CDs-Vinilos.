@@ -1,14 +1,28 @@
 Bitácora de CDs y Vinilos
 
-Aplicación web interactiva (consolidada en index.html) para catalogar, buscar, filtrar y analizar una colección personal de CDs y Vinilos.
+Aplicación web interactiva (consolidada en index.html) para catalogar, buscar, filtrar y analizar una colección personal de 
+
+CDs y vinilos.
+
+¿Para qué sirve esta bitácora?
+
+Evitar compras repetidas: Consultar rápidamente qué títulos y ediciones ya están en la colección antes de adquirir un CD 
+
+o vinilo. ¿Quién nunca compro, por olvido, un cd o un vinilo que ya tenía?
+
+Completar discografías: Identificar de forma ordenada qué trabajos faltan para completar la obra de algún artista o banda. 
+
+¿Acaso no es hermoso tener la discografía completa de tu artista / banda favorita?
 
 Acceso en línea (GitHub Pages)
 
-Enlace de la aplicación: https://migueclaypole.github.io/Bitacora-CDs-Vinilos/
+Enlace de la aplicación: https://migueclaypole.github.io/Bitacora-CDs-Vinilos/ 
 
 Características principales
 
-Catálogo completo: Vista en lista y en cuadrícula con búsqueda por artista, título, año, década, género, formato o discos repetidos.
+Catálogo completo: Vista en lista y en cuadrícula con búsqueda por artista, título, año, década, género, subgénero, formato o 
+
+cds/discos repetidos.
 
 Altas, bajas y edición: Gestión de álbumes con orden automático por artista (sin artículos iniciales) y fecha.
 
