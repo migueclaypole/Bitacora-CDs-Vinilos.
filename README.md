@@ -20,9 +20,9 @@ Enlace de la aplicación: https://migueclaypole.github.io/Bitacora-CDs-Vinilos/
 
 Características principales
 
-Catálogo completo: Vista en lista y en cuadrícula con búsqueda por artista, título, año, década, género, subgénero, formato o 
+Catálogo completo: Vista en lista y en cuadrícula con búsqueda por: 
 
-cds/discos repetidos.
+artista, título, año, década, género, subgénero, formato o cds/vinilos repetidos.
 
 Altas, bajas y edición: Gestión de álbumes con orden automático por artista (sin artículos iniciales) y fecha.
 
